@@ -31,6 +31,7 @@ public class ProjectsController : Controller
 
         var project = await _context.Projects
             .Include(p => p.Category)
+            .Include(p => p.Tasks) // zadania tego projektu
             .FirstOrDefaultAsync(m => m.Id == id);
         if (project == null)
         {

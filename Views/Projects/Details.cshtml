@@ -20,6 +20,33 @@
     <dd class="col-sm-9">@Model.Category?.Name</dd>
 </dl>
 
+
+<h4>Zadania</h4>
+@if (Model.Tasks.Count == 0)
+{
+    <p>Brak zadań w tym projekcie.</p>
+}
+else
+{
+    <table class="table">
+        <tr>
+            <th>Tytuł</th>
+            <th>Status</th>
+            <th>Priorytet</th>
+            <th></th>
+        </tr>
+        @foreach (var t in Model.Tasks)
+        {
+            <tr>
+                <td>@t.Title</td>
+                <td>@Html.DisplayFor(m => t.Status)</td>
+                <td>@t.Priority</td>
+                <td><a asp-controller="ProjectTasks" asp-action="Details" asp-route-id="@t.Id">Szczegóły</a></td>
+            </tr>
+        }
+    </table>
+}
+
 <div>
     @if (User.IsInRole("Admin"))
     {
