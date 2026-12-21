@@ -19,6 +19,42 @@
     <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ProjectId)</dt>
     <dd class="col-sm-9">@Model.Project?.Name</dd>
 </dl>
+<h4>Komentarze</h4>
+
+@if (TempData["Blad"] != null)
+{
+    <div class="alert alert-danger">@TempData["Blad"]</div>
+}
+
+@if (Model.Comments.Count == 0)
+{
+    <p>Brak komentarzy.</p>
+}
+
+@foreach (var k in Model.Comments.OrderByDescending(c => c.CreatedAt))
+{
+    <div class="border rounded p-2 mb-2">
+        <small class="text-muted">@k.Author, @k.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+        <p class="mb-0">@k.Content</p>
+    </div>
+}
+
+@* formularz tylko dla zalogowanych *@
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form asp-action="AddComment" method="post" class="mb-3">
+        <input type="hidden" name="ProjectTaskId" value="@Model.Id" />
+        <div class="mb-2">
+            <label class="form-label">Twój komentarz</label>
+            <textarea name="Content" class="form-control" required minlength="2" maxlength="300"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Dodaj komentarz</button>
+    </form>
+}
+else
+{
+    <p><a asp-area="Identity" asp-page="/Account/Login">Zaloguj się</a>, żeby dodać komentarz.</p>
+}
 <div>
     @if (User.IsInRole("Admin"))
     {

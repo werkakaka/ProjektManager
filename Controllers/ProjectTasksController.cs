@@ -31,6 +31,7 @@ public class ProjectTasksController : Controller
 
         var projecttask = await _context.ProjectTasks
             .Include(t => t.Project)
+            .Include(t => t.Comments) // komentarze do zadania
             .FirstOrDefaultAsync(m => m.Id == id);
         if (projecttask == null)
         {
@@ -38,6 +39,30 @@ public class ProjectTasksController : Controller
         }
 
         return View(projecttask);
+    }
+
+    // POST: dodanie komentarza - kazdy zalogowany
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddComment([Bind("Content,ProjectTaskId")] Comment comment)
+    {
+        // autor i data ustawiane w kodzie, nie z formularza
+        comment.Author = User.Identity?.Name;
+        comment.CreatedAt = DateTime.Now;
+
+        if (ModelState.IsValid)
+        {
+            _context.Comments.Add(comment);
+            await _context.SaveChangesAsync();
+        }
+        else
+        {
+            TempData["Blad"] = "Komentarz musi mieć od 2 do 300 znaków";
+        }
+
+        // wracamy do szczegolow zadania
+        return RedirectToAction(nameof(Details), new { id = comment.ProjectTaskId });
     }
 
     // GET: PROJECTTASKS/Create
